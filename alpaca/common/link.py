@@ -45,7 +45,8 @@ class Link:
 
         _, args_fmt, ret_fmt = COMMANDS[opcode]
 
-        self.uart.read()  # drain any stale bytes before a fresh exchange
+        while self.uart.any():  # drain any stale bytes without blocking
+            self.uart.read(self.uart.any())
         self._write_frame(opcode, pack_args(args_fmt, args))
 
         head, payload = self._read_frame()
